@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DOT SURVIVOR</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@400;600;700&display=swap');
+:root{--bg:#0a0a0f;--bg2:#11111a;--accent:#00ffcc;--danger:#ff2255;--warn:#ffcc00;--text:#e8e8f0;--dim:#444466;}
+*{margin:0;padding:0;box-sizing:border-box;touch-action:none;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;user-select:none;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);pointer-events:none;z-index:999;}
+.screen{display:none;position:fixed;top:0;left:0;right:0;bottom:60px;flex-direction:column;align-items:center;justify-content:center;padding:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.screen.active{display:flex;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.logo{font-family:'Black Ops One',cursive;font-size:clamp(1.8rem,11vw,4rem);color:var(--accent);text-shadow:0 0 20px #00ffcc88;letter-spacing:4px;line-height:1;text-align:center;margin-bottom:4px;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{text-shadow:0 0 20px #00ffcc88,0 0 60px #00ffcc44}50%{text-shadow:0 0 30px #00ffcccc,0 0 80px #00ffcc66}}
+.subtitle{font-size:0.9rem;color:var(--dim);letter-spacing:5px;text-transform:uppercase;margin-bottom:12px;}
+.hs{font-size:0.9rem;color:var(--warn);letter-spacing:2px;margin-bottom:14px;}
+.instr{max-width:300px;width:92%;text-align:center;color:var(--dim);font-size:0.82rem;line-height:1.5;margin-bottom:18px;border:1px solid #222233;padding:10px 14px;background:var(--bg2);}
+.btn{font-family:'Black Ops One',cursive;font-size:1.1rem;letter-spacing:2px;padding:13px 36px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;text-transform:uppercase;position:relative;overflow:hidden;transition:all 0.2s;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);}
+.btn::before{content:'';position:absolute;inset:0;background:var(--accent);transform:translateX(-100%);transition:transform 0.15s;z-index:-1;}
+.btn:active::before{transform:translateX(0);}.btn:active{color:var(--bg);}
+.btn.danger{border-color:var(--danger);color:var(--danger);}.btn.danger::before{background:var(--danger);}
+.btn.warn{border-color:var(--warn);color:var(--warn);}.btn.warn::before{background:var(--warn);}
+.btn.share{border-color:#1da1f2;color:#1da1f2;}.btn.share::before{background:#1da1f2;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+#soundToggle{position:fixed;top:8px;right:8px;z-index:500;background:transparent;border:1px solid var(--dim);color:var(--dim);font-size:1rem;padding:5px 8px;cursor:pointer;border-radius:4px;}
+#gameScreen{padding:0;bottom:60px;}
+#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:linear-gradient(180deg,rgba(0,0,0,0.88),transparent);z-index:10;}
+.hud-stat{display:flex;flex-direction:column;align-items:center;}
+.hud-label{font-size:0.5rem;letter-spacing:3px;color:var(--dim);text-transform:uppercase;}
+.hud-value{font-family:'Black Ops One',cursive;font-size:1.25rem;color:var(--accent);line-height:1;}
+.hud-value.lives{color:var(--danger);font-size:1rem;}.hud-value.level{color:var(--warn);}
+#canvas{position:fixed;top:0;left:0;width:100%;height:calc(100% - 60px);}
+#comboPopup{position:fixed;font-family:'Black Ops One',cursive;font-size:2rem;color:var(--warn);text-shadow:0 0 20px #ffcc0088;pointer-events:none;opacity:0;z-index:20;}
+@keyframes comboAnim{0%{opacity:1;transform:translate(-50%,-50%) scale(0.5)}40%{opacity:1;transform:translate(-50%,-60%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.go-title{font-family:'Black Ops One',cursive;font-size:clamp(1.8rem,7vw,3rem);color:var(--danger);text-shadow:0 0 30px #ff225588;margin-bottom:6px;letter-spacing:3px;}
+.score-card{background:var(--bg2);border:1px solid #222233;padding:14px 24px;text-align:center;margin:10px 0;min-width:240px;width:82%;}
+.score-card .big{font-family:'Black Ops One',cursive;font-size:2.8rem;color:var(--accent);text-shadow:0 0 20px #00ffcc88;line-height:1;}
+.score-card .lbl{font-size:0.65rem;letter-spacing:4px;color:var(--dim);text-transform:uppercase;margin-bottom:3px;}
+.score-card .best-row{margin-top:10px;padding-top:10px;border-top:1px solid #222233;color:var(--warn);font-size:0.9rem;letter-spacing:2px;}
+.new-rec{font-family:'Black Ops One',cursive;font-size:0.9rem;color:var(--warn);letter-spacing:4px;animation:blink 0.6s step-end infinite;}
+@keyframes blink{50%{opacity:0}}
+.lb-title{font-family:'Black Ops One',cursive;font-size:1.7rem;color:var(--accent);letter-spacing:4px;margin-bottom:14px;}
+.lb-list{width:100%;max-width:310px;margin-bottom:18px;}
+.lb-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #1a1a2e;font-size:0.95rem;}
+.lb-row:first-child{background:rgba(255,204,0,0.08);}
+.lb-row .rank{font-family:'Black Ops One',cursive;color:var(--dim);width:24px;}
+.lb-row:first-child .rank{color:var(--warn);}
+.lb-row .nm{flex:1;padding:0 10px;color:var(--text);font-size:0.85rem;}
+.lb-row .pts{font-family:'Black Ops One',cursive;color:var(--accent);}
+.lb-empty{color:var(--dim);font-size:0.85rem;letter-spacing:2px;text-align:center;padding:20px;}
+#adBanner{position:fixed;bottom:0;left:0;right:0;height:60px;background:#111120;border-top:1px solid #222233;display:flex;align-items:center;justify-content:center;z-index:100;}
+#levelFlash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50;opacity:0;}
+#levelFlash .ft{font-family:'Black Ops One',cursive;font-size:2.6rem;color:var(--warn);text-shadow:0 0 40px #ffcc0099;letter-spacing:6px;}
+@keyframes lfa{0%{opacity:0;transform:scale(0.8)}20%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.05)}}
+#adModal{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:none;align-items:center;justify-content:center;z-index:300;flex-direction:column;gap:12px;}
+#adModal.open{display:flex;}
+.ad-box{background:var(--bg2);border:2px solid var(--warn);padding:22px 26px;text-align:center;max-width:290px;width:88%;}
+.ad-box h2{font-family:'Black Ops One',cursive;color:var(--warn);font-size:1.3rem;letter-spacing:3px;margin-bottom:8px;}
+.ad-box p{color:var(--dim);font-size:0.85rem;line-height:1.5;margin-bottom:12px;}
+.ad-timer{font-family:'Black Ops One',cursive;font-size:2.8rem;color:var(--accent);text-shadow:0 0 20px #00ffcc88;line-height:1;margin-bottom:10px;}
+.ad-bar{height:5px;background:#222233;border-radius:3px;overflow:hidden;margin-bottom:12px;}
+.ad-fill{height:100%;background:linear-gradient(90deg,var(--warn),var(--accent));width:0%;border-radius:3px;}
+.ad-txt{font-size:0.72rem;color:var(--dim);letter-spacing:2px;}
+#shareToast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--bg);font-family:'Black Ops One',cursive;padding:8px 18px;letter-spacing:2px;font-size:0.82rem;z-index:400;opacity:0;transition:opacity 0.3s;pointer-events:none;border-radius:2px;}
+#shareToast.show{opacity:1;}
+</style>
+</head>
+<body>
+<button id="soundToggle" onclick="toggleSound()">🔊</button>
+<div id="levelFlash"><div class="ft">LEVEL UP!</div></div>
+<div id="shareToast">COPIED! 🎮</div>
+
+<div id="adBanner">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8745913135126889" crossorigin="anonymous"></script>
+<ins class="adsbygoogle" style="display:inline-block;width:320px;height:50px" data-ad-client="ca-pub-8745913135126889" data-ad-slot="auto" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
+</div>
+
+<div id="adModal">
+  <div class="ad-box">
+    <h2>💀 LAST CHANCE!</h2>
+    <p>Watch a short ad for <strong style="color:var(--warn)">+1 EXTRA LIFE</strong>!</p>
+    <div class="ad-timer" id="adCountdown">5</div>
+    <div class="ad-bar"><div class="ad-fill" id="adFill"></div></div>
+    <div class="ad-txt" id="adSkipTxt">⏳ Please wait...</div>
+  </div>
+  <button class="btn warn" id="adClaimBtn" style="display:none" onclick="claimLife()">✅ CLAIM LIFE</button>
+  <button class="btn danger" style="font-size:0.85rem;padding:10px 22px" onclick="skipAd()">✕ SKIP</button>
+</div>
+
+<div id="titleScreen" class="screen active">
+  <div class="logo">DOT<br>SURVIVOR</div>
+  <div class="subtitle">Tap to Live</div>
+  <div class="hs" id="titleHS">BEST: 0</div>
+  <div class="instr">
+    TAP <span style="color:var(--accent)">GREEN ✅</span> to score.<br>
+    AVOID <span style="color:var(--danger)">RED ✕</span> — costs a life.<br>
+    <strong style="color:var(--warn)">Watch ads for extra lives! 💰</strong>
+  </div>
+  <button class="btn" onclick="startGame()" style="margin-bottom:10px">▶ PLAY NOW</button>
+  <button class="btn" style="font-size:0.85rem;padding:9px 24px;border-color:var(--dim);color:var(--dim)" onclick="showScreen('lbScreen')">🏆 LEADERBOARD</button>
+</div>
+
+<div id="gameScreen" class="screen">
+  <div id="hud">
+    <div class="hud-stat"><div class="hud-label">Score</div><div class="hud-value" id="hudScore">0</div></div>
+    <div class="hud-stat"><div class="hud-label">Level</div><div class="hud-value level" id="hudLevel">1</div></div>
+    <div class="hud-stat"><div class="hud-label">Lives</div><div class="hud-value lives" id="hudLives">❤️❤️❤️</div></div>
+    <div class="hud-stat"><div class="hud-label">Combo</div><div class="hud-value" id="hudCombo" style="color:var(--warn)">x1</div></div>
+  </div>
+  <canvas id="canvas"></canvas>
+  <div id="comboPopup"></div>
+</div>
+
+<div id="gameOverScreen" class="screen">
+  <div class="go-title">GAME OVER</div>
+  <div id="newRec" class="new-rec" style="display:none">✦ NEW RECORD ✦</div>
+  <div class="score-card">
+    <div class="lbl">Final Score</div><div class="big" id="finalScore">0</div>
+    <div class="lbl" style="margin-top:8px">Level Reached</div>
+    <div style="font-family:'Black Ops One',cursive;font-size:1.3rem;color:var(--warn)" id="finalLevel">1</div>
+    <div class="best-row">🏆 BEST: <span id="goBest">0</span></div>
+  </div>
+  <div class="btn-row" style="margin-bottom:10px">
+    <button class="btn" onclick="startGame()">↺ RETRY</button>
+    <button class="btn share" onclick="shareScore()">📤 SHARE</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn danger" onclick="showScreen('titleScreen')">MENU</button>
+    <button class="btn" style="font-size:0.82rem;padding:9px 16px;border-color:var(--dim);color:var(--dim)" onclick="showScreen('lbScreen')">🏆 LB</button>
+  </div>
+</div>
+
+<div id="lbScreen" class="screen">
+  <div class="lb-title">🏆 TOP SCORES</div>
+  <div class="lb-list" id="lbList"></div>
+  <button class="btn" onclick="showScreen('titleScreen')">← BACK</button>
+</div>
+
+<script>
+let audioCtx=null,soundOn=true;
+function getAC(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function beep(f,t,d,v=0.22,sw=null){if(!soundOn)return;try{const ac=getAC(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type=t;o.frequency.setValueAtTime(sw||f,ac.currentTime);if(sw)o.frequency.exponentialRampToValueAtTime(f,ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+const sfx={tap:()=>beep(200,'sine',0.05,0.07),good:()=>beep(660,'sine',0.11,0.18,380),bad:()=>beep(110,'sawtooth',0.22,0.25),combo:()=>beep(900,'sine',0.14,0.17,660),level:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,'sine',0.12,0.15),i*80)),over:()=>[380,260,180,100].forEach((f,i)=>setTimeout(()=>beep(f,'sawtooth',0.22,0.18),i*110)),life:()=>[523,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,'sine',0.16,0.18),i*70))};
+function toggleSound(){soundOn=!soundOn;document.getElementById('soundToggle').textContent=soundOn?'🔊':'🔇';}
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight-60;}
+window.addEventListener('resize',resize);resize();
+let dots=[],particles=[],score=0,lives=3,level=1,combo=1,gameRunning=false,adUsed=false,_st=null,_fs=0,_fl=1;
+const S={hs:()=>parseInt(localStorage.getItem('ds_hs')||'0'),setHs:v=>localStorage.setItem('ds_hs',v),lb:()=>JSON.parse(localStorage.getItem('ds_lb')||'[]'),saveLb:(s,l)=>{let b=S.lb();b.push({score:s,level:l,date:new Date().toLocaleDateString()});b.sort((a,c)=>c.score-a.score);localStorage.setItem('ds_lb',JSON.stringify(b.slice(0,10)));}};
+function spawn(){if(!gameRunning)return;const bad=Math.random()<Math.min(0.25+level*0.04,0.55),type=bad?'bad':'good',r=Math.random()*14+20,x=r+Math.random()*(W-r*2),y=r+60+Math.random()*(H-r*2-80),spd=(0.8+level*0.15)+Math.random()*1.2,ang=Math.random()*Math.PI*2,blt=level>=4&&bad&&Math.random()<0.3;dots.push({x,y,vx:Math.cos(ang)*spd*(blt?2.5:1),vy:Math.sin(ang)*spd*(blt?2.5:1),r:blt?10:r,type,blt,alpha:1,age:0,maxAge:blt?120:220,pulse:Math.random()*Math.PI*2});}
+function burst(x,y,c,n){for(let i=0;i<n;i++){const a=(Math.PI*2/n)*i+Math.random()*0.5,s=2+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:2+Math.random()*3,c,life:1,decay:0.03+Math.random()*0.04});}}
+function draw(){ctx.clearRect(0,0,W,H);ctx.strokeStyle='rgba(0,255,204,0.04)';ctx.lineWidth=1;for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.1;p.life-=p.decay;if(p.life<=0){particles.splice(i,1);continue;}ctx.globalAlpha=p.life;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+for(let i=dots.length-1;i>=0;i--){const d=dots[i];d.age++;d.pulse+=0.1;d.x+=d.vx;d.y+=d.vy;if(d.x-d.r<0){d.x=d.r;d.vx*=-1;}if(d.x+d.r>W){d.x=W-d.r;d.vx*=-1;}if(d.y-d.r<56){d.y=56+d.r;d.vy*=-1;}if(d.y+d.r>H){d.y=H-d.r;d.vy*=-1;}if(d.age>d.maxAge-30)d.alpha=Math.max(0,(d.maxAge-d.age)/30);if(d.age>=d.maxAge){dots.splice(i,1);continue;}const good=d.type==='good',c=good?'#00ffcc':'#ff2255';ctx.globalAlpha=d.alpha;const g=ctx.createRadialGradient(d.x,d.y,0,d.x,d.y,d.r*2.5);g.addColorStop(0,c+'44');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(d.x,d.y,d.r*2.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=18;ctx.shadowColor=c;ctx.fillStyle=good?'#003322':'#330011';ctx.strokeStyle=c;ctx.lineWidth=d.blt?3:2.5;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.font=`bold ${d.r*0.9}px Rajdhani`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(good?'+':'✕',d.x,d.y+1);ctx.shadowBlur=0;ctx.globalAlpha=1;}}
+function tick(){if(!gameRunning)return;draw();const nl=1+Math.floor(score/15);if(nl!==level){level=nl;document.getElementById('hudLevel').textContent=level;sfx.level();const el=document.getElementById('levelFlash');el.style.animation='none';el.offsetHeight;el.style.animation='lfa 1.2s ease forwards';}requestAnimationFrame(tick);}
+function tap(cx,cy){if(!gameRunning)return;sfx.tap();burst(cx,cy,'#ffffff33',5);let hit=false;for(let i=dots.length-1;i>=0;i--){const d=dots[i],dx=cx-d.x,dy=cy-d.y;if(Math.sqrt(dx*dx+dy*dy)<d.r+12){hit=true;if(d.type==='good'){score+=combo;combo=Math.min(combo+1,8);sfx.good();if(combo>=3)sfx.combo();burst(d.x,d.y,'#00ffcc',12);updateHUD();showCFx(combo,d.x,d.y);}else{lives--;combo=1;sfx.bad();burst(d.x,d.y,'#ff2255',16);updateHUD();shake();if(lives<=0){die();return;}}dots.splice(i,1);break;}}if(!hit){combo=1;document.getElementById('hudCombo').textContent='x1';}}
+canvas.addEventListener('click',e=>tap(e.clientX,e.clientY));
+canvas.addEventListener('touchstart',e=>{e.preventDefault();Array.from(e.changedTouches).forEach(t=>tap(t.clientX,t.clientY));},{passive:false});
+function updateHUD(){document.getElementById('hudScore').textContent=score;document.getElementById('hudLevel').textContent=level;document.getElementById('hudLives').textContent='❤️'.repeat(Math.max(0,lives));document.getElementById('hudCombo').textContent='x'+combo;}
+function showCFx(c,x,y){if(c<2)return;const el=document.getElementById('comboPopup');el.textContent=c>=5?`🔥 x${c} MEGA!`:`x${c} COMBO!`;el.style.left=Math.min(Math.max(x,80),W-80)+'px';el.style.top=Math.min(Math.max(y,80),H-80)+'px';el.style.animation='none';el.offsetHeight;el.style.animation='comboAnim 0.9s ease forwards';}
+function shake(){canvas.style.transform='translate(-5px,2px)';setTimeout(()=>canvas.style.transform='translate(5px,-3px)',60);setTimeout(()=>canvas.style.transform='translate(-2px,4px)',120);setTimeout(()=>canvas.style.transform='translate(0)',190);}
+function die(){gameRunning=false;clearTimeout(_st);_fs=score;_fl=level;sfx.over();if(!adUsed){setTimeout(openAd,600);}else{setTimeout(finish,500);}}
+let _at=null;
+function openAd(){const m=document.getElementById('adModal'),cd=document.getElementById('adCountdown'),f=document.getElementById('adFill'),txt=document.getElementById('adSkipTxt'),btn=document.getElementById('adClaimBtn');m.classList.add('open');btn.style.display='none';txt.textContent='⏳ Please wait...';cd.textContent='5';f.style.width='0%';let t=5;clearInterval(_at);_at=setInterval(()=>{t--;cd.textContent=t;f.style.width=((5-t)/5*100)+'%';if(t<=0){clearInterval(_at);txt.textContent='✅ Claim your life!';btn.style.display='block';}},1000);}
+function claimLife(){clearInterval(_at);document.getElementById('adModal').classList.remove('open');adUsed=true;lives=1;gameRunning=true;updateHUD();sfx.life();sched();requestAnimationFrame(tick);}
+function skipAd(){clearInterval(_at);document.getElementById('adModal').classList.remove('open');adUsed=true;finish();}
+function finish(){const hs=S.hs(),isNew=_fs>hs;if(isNew)S.setHs(_fs);S.saveLb(_fs,_fl);document.getElementById('finalScore').textContent=_fs;document.getElementById('finalLevel').textContent=_fl;document.getElementById('goBest').textContent=Math.max(_fs,hs);document.getElementById('newRec').style.display=isNew?'block':'none';showScreen('gameOverScreen');}
+function shareScore(){const text=`🎮 I scored ${_fs} pts on Level ${_fl} in DOT SURVIVOR!\n⚡ Can you beat me?\n#DotSurvivor #Kolkata #MobileGame`;if(navigator.share){navigator.share({title:'DOT SURVIVOR',text}).catch(()=>{});}else{navigator.clipboard.writeText(text).then(()=>toast('COPIED! 🎮')).catch(()=>toast('Score:'+_fs));}}
+function toast(msg){const t=document.getElementById('shareToast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function startGame(){dots=[];particles=[];score=0;lives=3;level=1;combo=1;adUsed=false;_fs=0;_fl=1;gameRunning=true;updateHUD();showScreen('gameScreen');clearTimeout(_st);sched();requestAnimationFrame(tick);}
+function sched(){_st=setTimeout(()=>{if(!gameRunning)return;spawn();if(level>=3)spawn();if(level>=5)spawn();sched();},Math.max(250,900-level*60));}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='titleScreen')document.getElementById('titleHS').textContent='BEST: '+S.hs();if(id==='lbScreen')renderLB();}
+function renderLB(){const lb=S.lb(),el=document.getElementById('lbList');if(!lb.length){el.innerHTML='<div class="lb-empty">NO SCORES YET<br>BE THE FIRST! 🔥</div>';return;}el.innerHTML=lb.map((e,i)=>`<div class="lb-row"><span class="rank">${['🥇','🥈','🥉'][i]||'#'+(i+1)}</span><span class="nm">LVL ${e.level} · ${e.date}</span><span class="pts">${e.score}</span></div>`).join('');}
+document.getElementById('titleHS').textContent='BEST: '+S.hs();
+</script>
+</body>
+</html>
